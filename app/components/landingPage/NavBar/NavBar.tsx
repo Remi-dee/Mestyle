@@ -8,9 +8,6 @@ import Button from "../../ui/button/Button";
 import { motion, AnimatePresence } from "framer-motion";
 import { navData } from "./utils/navData";
 import { useTheme } from "next-themes";
-import userLight from "@/public/icons/user.png";
-import userDark from "@/public/icons/userDark.png";
-import Image from "next/image";
 import { useGetCurrentUserQuery } from "@/app/redux/features/user/user.api";
 import {
   MdOutlineKeyboardArrowDown,
@@ -386,30 +383,12 @@ function NavBar({ className, isExplore, isProfile }: NavBarProps): JSX.Element {
 
         {isProfile && (
           <div className="flex justify-end px-5 gap-4">
-            {theme === "dark" ? (
-              <ProfileSection
-                signedInProfile={signedInProfile}
-                dropdownOpen={dropdownOpen}
-                setDropdownOpen={setDropdownOpen}
-                router={router}
-              />
-            ) : (
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                aria-label="Default profile"
-              >
-                <div className="relative p-6 w-3 h-auto rounded-full border border-zinc-600 hover:bg-zinc-800/50 transition-colors">
-                  <Image
-                    src={userDark}
-                    alt="Default profile icon"
-                    width={0}
-                    height={0}
-                    className="absolute bottom-1 left-[8px]"
-                  />
-                </div>
-              </motion.button>
-            )}
+            <ProfileSection
+              signedInProfile={signedInProfile}
+              dropdownOpen={dropdownOpen}
+              setDropdownOpen={setDropdownOpen}
+              router={router}
+            />
           </div>
         )}
       </nav>
