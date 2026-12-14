@@ -6,8 +6,13 @@ import { useId } from "react";
  * Mestyle avatar — "Faces" direction. Renders a clean, on-brand illustrated
  * face generated deterministically from a seed (so a given user always gets the
  * same face), with real skin-tone range + African-fashion touches. Falls back
- * to a real photo (`src`) when present, or a brand monogram when there's no
- * identity yet. Anonymous by design: it's a cartoon, never the person's photo.
+ * to a brand monogram when there's no identity yet.
+ *
+ * Anonymous by design: identity avatars are ALWAYS the generated cartoon, never
+ * the person's real photo. This is deliberate — it stops users putting business
+ * photos or social handles on their avatar to pull people off-platform, which
+ * would undercut the matching/escrow layer. A real photo (`src`) is only shown
+ * when a caller explicitly opts in with `allowPhoto` (off by default).
  */
 
 type Skin = { b: string; l: string; s: string };
@@ -122,8 +127,16 @@ function buildMonogram(name: string, gid: string): string {
 }
 
 interface AvatarProps {
-  /** A real photo URL; takes priority when present. */
+  /**
+   * A real photo URL. Ignored unless `allowPhoto` is also true — identity
+   * avatars are generated-only by default (anonymity by design).
+   */
   src?: string | null;
+  /**
+   * Opt in to showing the real photo in `src`. Off by default. Only set this
+   * where showing a real photo is an intentional product decision.
+   */
+  allowPhoto?: boolean;
   /** Stable identity to generate the face from (user id or username). */
   seed?: string | null;
   /** Display name — used for the monogram fallback and alt text. */
@@ -135,6 +148,7 @@ interface AvatarProps {
 
 export default function Avatar({
   src,
+  allowPhoto = false,
   seed,
   name,
   size = 32,
@@ -143,7 +157,7 @@ export default function Avatar({
   const gid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const style = { width: size, height: size };
 
-  if (src) {
+  if (allowPhoto && src) {
     // eslint-disable-next-line @next/next/no-img-element
     return (
       <img
