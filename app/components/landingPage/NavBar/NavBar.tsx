@@ -31,6 +31,7 @@ interface MobileNavProps {
     username: string;
     profileImage: string;
     email: string;
+    avatarSeed?: string;
   } | null;
 }
 
@@ -39,6 +40,7 @@ interface ProfileSectionProps {
     username: string;
     profileImage: string;
     email: string;
+    avatarSeed?: string;
   } | null;
   dropdownOpen: boolean;
   setDropdownOpen: (value: boolean) => void;
@@ -211,8 +213,11 @@ const ProfileSection: React.FC<ProfileSectionProps> = ({
         className="overflow-hidden rounded-full"
       >
         <Avatar
-          src={signedInProfile?.profileImage}
-          seed={signedInProfile?.username || signedInProfile?.email}
+          seed={
+            signedInProfile?.avatarSeed ||
+            signedInProfile?.username ||
+            signedInProfile?.email
+          }
           name={signedInProfile?.username}
           size={34}
           className="border border-zinc-600 transition-transform duration-300 hover:scale-110"
