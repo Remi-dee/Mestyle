@@ -1,5 +1,6 @@
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import Avatar from "@/app/components/ui/Avatar";
 import Download from "@/public/icons/download.svg";
 import Heart from "@/public/icons/like.svg";
 import arrowBack from "@/public/icons/arrowBack.png";
@@ -59,11 +60,17 @@ const StyleDetailCard: React.FC<StyleDetailCardProps> = ({
         {/* Main Image */}
         <div className="relative w-full h-[50vh] lg:h-[70vh]">
           <Image
-            src={hoveredImage || selectedImage || coverImage}
+            src={
+              hoveredImage ||
+              selectedImage ||
+              (coverImage && !coverImage.includes("example")
+                ? coverImage
+                : "/images/medium-shot-woman-with-yellow-suit-2.png")
+            }
             alt={description}
-            layout="fill"
-            objectFit="cover"
-            className="rounded-t-lg lg:rounded-l-lg lg:rounded-tr-none transition-opacity duration-300"
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover rounded-t-lg lg:rounded-l-lg lg:rounded-tr-none transition-opacity duration-300"
             priority
           />
           <motion.button
@@ -170,18 +177,12 @@ const StyleDetailCard: React.FC<StyleDetailCardProps> = ({
             transition={{ delay: 0.3 }}
             className="flex items-center p-3 sm:p-4 bg-white/[0.04] border border-white/10 rounded-xl"
           >
-            <div className="relative w-10 h-10 sm:w-12 sm:h-12 flex-shrink-0">
-              {owner?.profileImage ? (
-                <Image
-                  src={owner.profileImage}
-                  alt={owner.username || "Creator"}
-                  layout="fill"
-                  className="rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-full h-full rounded-full bg-gradient-to-br from-burgundy-400 to-burgundy-800" />
-              )}
-            </div>
+            <Avatar
+              seed={owner?.username}
+              name={owner?.username}
+              size={48}
+              className="flex-shrink-0"
+            />
             <div className="ml-3 sm:ml-4 flex-grow min-w-0">
               <p className="truncate text-base sm:text-lg font-semibold text-white">
                 {owner?.name || owner?.username || "Creator"}
