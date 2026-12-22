@@ -7,6 +7,7 @@ interface Owner {
   name: string;
   username: string;
   profileImage: string;
+  avatarSeed?: string;
 }
 
 interface StyleItem {
@@ -106,6 +107,7 @@ function StyleGrid({ query = "" }: { query?: string }): JSX.Element {
               }
               ownerAvatar={owner?.profileImage}
               ownerName={owner?.username}
+              ownerAvatarSeed={owner?.avatarSeed}
               matchScore={q ? undefined : matchScore}
               matchReasons={q ? [] : matchReasons}
             />

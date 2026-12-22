@@ -11,6 +11,7 @@ interface Owner {
   name?: string;
   username?: string;
   profileImage?: string;
+  avatarSeed?: string;
 }
 
 interface StyleDetailCardProps {
@@ -178,7 +179,7 @@ const StyleDetailCard: React.FC<StyleDetailCardProps> = ({
             className="flex items-center p-3 sm:p-4 bg-white/[0.04] border border-white/10 rounded-xl"
           >
             <Avatar
-              seed={owner?.username}
+              seed={owner?.avatarSeed || owner?.username}
               name={owner?.username}
               size={48}
               className="flex-shrink-0"
