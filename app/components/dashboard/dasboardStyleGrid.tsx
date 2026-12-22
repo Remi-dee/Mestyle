@@ -100,7 +100,7 @@ function StyleGrid({ query = "" }: { query?: string }): JSX.Element {
               id={_id}
               description={title || description}
               image={
-                coverImage?.includes("example")
+                !coverImage || coverImage.includes("example")
                   ? "/images/medium-shot-woman-with-yellow-suit-2.png"
                   : coverImage
               }

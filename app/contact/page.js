@@ -29,7 +29,7 @@ function Page() {
               <input placeholder="Phone Number" className="w-full" />
             </div>
             <div className="w-[48.5%] mx-auto">
-              <input placeholder="Object" className="w-full" />
+              <input placeholder="Subject" className="w-full" />
             </div>
             <textarea placeholder="Message" className="w-full" />
 

@@ -51,7 +51,7 @@ function SignUp() {
     setError(null);
     try {
       await register(formData).unwrap();
-      router.push("/?view=signin");
+      router.push("/?view=registerationsuccess");
     } catch (err: any) {
       setError(err.data?.message || "An unexpected error occurred.");
     }
