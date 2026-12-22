@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Button from "../components/ui/button/Button";
 import NavBar from "../components/landingPage/NavBar/NavBar";
 
-const SUPPORT_EMAIL = "support@mestyle.ng";
+const SUPPORT_EMAIL = "hello@mestyle.ng";
 
 function Page() {
   const [form, setForm] = useState({
