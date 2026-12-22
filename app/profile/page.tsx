@@ -1,14 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { useGetCurrentUserQuery } from "../redux/features/user/user.api";
 import { useGetMyStylesQuery } from "../redux/features/styleContent/styleApi";
 import NavBar from "../components/landingPage/NavBar/NavBar";
 import StyleCard from "../components/styleComp/styleCard";
+import Avatar from "../components/ui/Avatar";
+import AvatarPicker from "../components/profile/AvatarPicker";
 
 function ProfilePage(): JSX.Element {
   const [tab, setTab] = useState<"created" | "saved">("created");
+  const [pickerOpen, setPickerOpen] = useState<boolean>(false);
 
   const {
     data: profile,
@@ -38,29 +40,53 @@ function ProfilePage(): JSX.Element {
     ? new Date(profile.createdAt).toLocaleDateString()
     : null;
   const styles = (myStyles || []) as any[];
+  const avatarSeed =
+    profile?.avatarSeed || profile?.username || profile?.email || "mestyle";
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-grayDark font-lexend">
       <div className="relative max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8">
         <NavBar isProfile={true} />
 
+        <AvatarPicker
+          isOpen={pickerOpen}
+          onClose={() => setPickerOpen(false)}
+          currentSeed={avatarSeed}
+          name={profile?.username}
+        />
+
         {/* Profile card */}
         <div className="mt-[80px] flex justify-center">
           <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-center">
             <div className="flex justify-center">
-              {profile?.profileImage ? (
-                <Image
-                  src={profile.profileImage}
-                  alt={profile.username || "Profile"}
-                  width={120}
-                  height={120}
-                  className="h-[120px] w-[120px] rounded-full border-4 border-white/15 object-cover"
+              <div className="relative">
+                <Avatar
+                  seed={avatarSeed}
+                  name={profile?.username}
+                  size={120}
+                  className="border-4 border-white/15"
                 />
-              ) : (
-                <div className="grid h-[120px] w-[120px] place-items-center rounded-full border-4 border-white/15 bg-gradient-to-br from-burgundy-400 to-burgundy-800 text-3xl font-bold text-white">
-                  {(profile?.username || "U").charAt(0).toUpperCase()}
-                </div>
-              )}
+                <button
+                  onClick={() => setPickerOpen(true)}
+                  aria-label="Change avatar"
+                  className="absolute -bottom-1 -right-1 grid h-9 w-9 place-items-center rounded-full border-2 border-grayDark bg-burgundy-600 text-white transition-colors hover:bg-burgundy-700"
+                >
+                  <svg
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <h1 className="mt-4 text-2xl font-bold text-white">{profile?.username}</h1>

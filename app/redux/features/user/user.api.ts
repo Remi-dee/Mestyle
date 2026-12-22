@@ -5,6 +5,7 @@ import { baseQueryWithReauthLogic } from "../../shared/baseQueryWithReauth";
 export const userApi = createApi({
   reducerPath: "userApi",
   baseQuery: baseQueryWithReauthLogic,
+  tagTypes: ["CurrentUser"],
   // baseQuery: fetchBaseQuery({
   //   baseUrl: process.env.NEXT_PUBLIC_BASE_URL, // base URL
   //   prepareHeaders: (headers, { getState }) => {
@@ -31,6 +32,17 @@ export const userApi = createApi({
     }),
     getCurrentUser: builder.query({
       query: () => "/user/profile",
+      providesTags: ["CurrentUser"],
+    }),
+    // Persist the user's chosen generated-avatar seed. Invalidates the current
+    // user so every Avatar re-renders with the new face immediately.
+    updateAvatarSeed: builder.mutation<any, { avatarSeed: string }>({
+      query: (body) => ({
+        url: "/user/profile",
+        method: "PATCH",
+        body,
+      }),
+      invalidatesTags: ["CurrentUser"],
     }),
     getUserById: builder.query({
       query: (userId) => `/user/${userId}`,
@@ -60,4 +72,5 @@ export const {
   useUpdateUserProfileMutation,
   useGetCurrentUserQuery,
   useGetUserByIdQuery,
+  useUpdateAvatarSeedMutation,
 } = userApi;
