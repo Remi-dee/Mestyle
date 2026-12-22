@@ -13,6 +13,7 @@ interface StyleCardProps {
 
   ownerAvatar: string;
   ownerName: string;
+  ownerAvatarSeed?: string;
   matchScore?: number | null;
   matchReasons?: string[];
 }
@@ -22,6 +23,7 @@ const StyleCard: React.FC<StyleCardProps> = ({
   image,
   ownerAvatar,
   ownerName: ownerUsername,
+  ownerAvatarSeed,
   matchScore,
   matchReasons = [],
 }) => {
@@ -143,7 +145,7 @@ const StyleCard: React.FC<StyleCardProps> = ({
         <div className="mt-1.5 sm:mt-2 flex items-center space-x-1.5 sm:space-x-2">
           <Avatar
             src={ownerAvatar}
-            seed={ownerUsername}
+            seed={ownerAvatarSeed || ownerUsername}
             name={ownerUsername}
             size={24}
           />

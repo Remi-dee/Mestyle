@@ -5,6 +5,7 @@ import { matchesStyleQuery } from "../search/StyleSearch";
 interface Owner {
   username: string;
   profileImage: string;
+  avatarSeed?: string;
 }
 
 interface StyleItem {
@@ -88,6 +89,7 @@ function StyleGrid({ query = "" }: { query?: string }): JSX.Element {
               }
               ownerAvatar={owner?.profileImage}
               ownerName={owner?.username}
+              ownerAvatarSeed={owner?.avatarSeed}
             />
           ))}
         </div>
