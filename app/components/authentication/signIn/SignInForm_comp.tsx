@@ -53,9 +53,20 @@ function SignIn(): JSX.Element {
       // Auth is now in httpOnly cookies set by the server; nothing to store.
       dispatch(setCredentials({ user: response?.user }));
       router.push("/dashboard");
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error during sign-in:", err);
-      setError("Invalid email or password. Please try again.");
+      // Only claim bad credentials on an actual auth rejection (401/403).
+      // Network/server errors get a generic message so we don't tell a user
+      // with correct credentials that they're wrong during an outage.
+      const status = err?.status;
+      if (status === 401 || status === 403) {
+        setError("Invalid email or password. Please try again.");
+      } else {
+        setError(
+          err?.data?.message ||
+            "Something went wrong. Please check your connection and try again.",
+        );
+      }
     }
   };
 

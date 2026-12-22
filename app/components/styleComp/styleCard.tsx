@@ -84,6 +84,11 @@ const StyleCard: React.FC<StyleCardProps> = ({
             }`}
           >
             <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+              }}
               className="bg-white/90 hover:bg-white text-black px-2 sm:px-3 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium transition-colors"
               aria-label="Save style"
             >
@@ -92,6 +97,11 @@ const StyleCard: React.FC<StyleCardProps> = ({
 
             <div className="flex space-x-1 sm:space-x-2">
               <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 className="bg-white/90 hover:bg-white text-black p-1 sm:p-1.5 rounded-full transition-colors"
                 aria-label="Like style"
               >
@@ -104,6 +114,11 @@ const StyleCard: React.FC<StyleCardProps> = ({
                 />
               </button>
               <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
                 className="bg-white/90 hover:bg-white text-black p-1 sm:p-1.5 rounded-full transition-colors"
                 aria-label="Download style"
               >
