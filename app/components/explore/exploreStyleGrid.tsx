@@ -6,6 +6,9 @@ interface Owner {
   username: string;
   profileImage: string;
   avatarSeed?: string;
+  sellerType?: string;
+  businessName?: string;
+  location?: string;
 }
 
 interface StyleItem {
@@ -14,6 +17,9 @@ interface StyleItem {
   description: string;
   coverImage: string;
   owner: Owner;
+  price?: number;
+  currency?: string;
+  fulfilment?: string;
 }
 
 function StyleGrid({ query = "" }: { query?: string }): JSX.Element {
@@ -77,19 +83,25 @@ function StyleGrid({ query = "" }: { query?: string }): JSX.Element {
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 auto-rows-max">
-          {items.map(({ _id, title, description, coverImage, owner }) => (
+          {items.map((it) => (
             <StyleCard
-              key={_id}
-              id={_id}
-              description={title || description}
+              key={it._id}
+              id={it._id}
+              description={it.title || it.description}
               image={
-                !coverImage || coverImage.includes("example")
+                !it.coverImage || it.coverImage.includes("example")
                   ? "/images/medium-shot-woman-with-yellow-suit-2.png"
-                  : coverImage
+                  : it.coverImage
               }
-              ownerAvatar={owner?.profileImage}
-              ownerName={owner?.username}
-              ownerAvatarSeed={owner?.avatarSeed}
+              ownerAvatar={it.owner?.profileImage}
+              ownerName={it.owner?.username}
+              ownerAvatarSeed={it.owner?.avatarSeed}
+              businessName={it.owner?.businessName}
+              sellerType={it.owner?.sellerType}
+              location={it.owner?.location}
+              price={it.price}
+              currency={it.currency}
+              fulfilment={it.fulfilment}
             />
           ))}
         </div>
