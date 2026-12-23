@@ -8,6 +8,9 @@ interface Owner {
   username: string;
   profileImage: string;
   avatarSeed?: string;
+  sellerType?: string;
+  businessName?: string;
+  location?: string;
 }
 
 interface StyleItem {
@@ -23,6 +26,9 @@ interface StyleItem {
   categories?: string[];
   tags?: string[];
   colors?: string[];
+  price?: number;
+  currency?: string;
+  fulfilment?: string;
   matchScore: number | null;
   matchReasons: string[];
 }
@@ -94,25 +100,29 @@ function StyleGrid({ query = "" }: { query?: string }): JSX.Element {
       )}
 
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2 sm:gap-4 lg:gap-6 auto-rows-max">
-        {items.map(
-          ({ _id, title, description, coverImage, owner, matchScore, matchReasons }) => (
-            <StyleCard
-              key={_id}
-              id={_id}
-              description={title || description}
-              image={
-                !coverImage || coverImage.includes("example")
-                  ? "/images/medium-shot-woman-with-yellow-suit-2.png"
-                  : coverImage
-              }
-              ownerAvatar={owner?.profileImage}
-              ownerName={owner?.username}
-              ownerAvatarSeed={owner?.avatarSeed}
-              matchScore={q ? undefined : matchScore}
-              matchReasons={q ? [] : matchReasons}
-            />
-          ),
-        )}
+        {items.map((it) => (
+          <StyleCard
+            key={it._id}
+            id={it._id}
+            description={it.title || it.description}
+            image={
+              !it.coverImage || it.coverImage.includes("example")
+                ? "/images/medium-shot-woman-with-yellow-suit-2.png"
+                : it.coverImage
+            }
+            ownerAvatar={it.owner?.profileImage}
+            ownerName={it.owner?.username}
+            ownerAvatarSeed={it.owner?.avatarSeed}
+            businessName={it.owner?.businessName}
+            sellerType={it.owner?.sellerType}
+            location={it.owner?.location}
+            price={it.price}
+            currency={it.currency}
+            fulfilment={it.fulfilment}
+            matchScore={q ? undefined : it.matchScore}
+            matchReasons={q ? [] : it.matchReasons}
+          />
+        ))}
       </div>
 
       {/* Empty State — distinguishes "no results for search" vs "no styles yet" */}
