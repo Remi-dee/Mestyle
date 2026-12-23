@@ -110,13 +110,14 @@ const MobileNav: React.FC<MobileNavProps> = ({
         <motion.button
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
-          onClick={() => setOpenHamburger(!openHamburger)}
-          className="z-[250] p-2 rounded-full hover:bg-white/10 transition-colors"
-          aria-label={openHamburger ? "Close menu" : "Open menu"}
+          onClick={() => setOpenHamburger(true)}
+          className={`z-[250] p-2 rounded-full hover:bg-white/10 transition-opacity ${
+            openHamburger ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
+          aria-label="Open menu"
+          aria-hidden={openHamburger}
         >
-          {openHamburger ? (
-            <p className="text-xl font-bold">X</p>
-          ) : (
+          {
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="29"
@@ -145,7 +146,7 @@ const MobileNav: React.FC<MobileNavProps> = ({
                 strokeLinecap="round"
               />
             </svg>
-          )}
+          }
         </motion.button>
       </div>
       <AnimatePresence>
