@@ -14,9 +14,22 @@ interface StyleCardProps {
   ownerAvatar: string;
   ownerName: string;
   ownerAvatarSeed?: string;
+  businessName?: string;
+  sellerType?: string;
+  location?: string;
+  price?: number;
+  currency?: string;
+  fulfilment?: string;
   matchScore?: number | null;
   matchReasons?: string[];
 }
+
+const formatPrice = (p?: number, c = "NGN") => {
+  if (typeof p !== "number") return null;
+  if (c === "NGN") return `₦${p.toLocaleString("en-NG")}`;
+  return `${c} ${p.toLocaleString()}`;
+};
+
 const StyleCard: React.FC<StyleCardProps> = ({
   id,
   description,
@@ -24,10 +37,19 @@ const StyleCard: React.FC<StyleCardProps> = ({
   ownerAvatar,
   ownerName: ownerUsername,
   ownerAvatarSeed,
+  businessName,
+  sellerType,
+  location,
+  price,
+  currency = "NGN",
+  fulfilment,
   matchScore,
   matchReasons = [],
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const madeToOrder = fulfilment === "made-to-order";
+  const sellerLabel = businessName || ownerUsername;
+  const priceLabel = formatPrice(price, currency);
 
   return (
     <div
@@ -58,6 +80,16 @@ const StyleCard: React.FC<StyleCardProps> = ({
               </span>
               <span className="text-white/70 text-[9px] sm:text-[10px] font-medium">
                 match
+              </span>
+            </div>
+          )}
+
+          {/* Made-to-order tag — signals the "order / contact seller" buy model
+              for tailors & personal sellers (top-right, no overlap with score) */}
+          {madeToOrder && (
+            <div className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2 z-10">
+              <span className="rounded-full bg-grayDark/80 backdrop-blur-sm border border-white/15 px-2 py-1 text-[8px] sm:text-[10px] font-semibold uppercase tracking-wide text-white/90">
+                Made to order
               </span>
             </div>
           )}
@@ -128,10 +160,17 @@ const StyleCard: React.FC<StyleCardProps> = ({
           </div>
         </div>
 
-        {/* Description */}
+        {/* Title */}
         <p className="mt-1.5 sm:mt-2 text-white text-[10px] sm:text-xs line-clamp-2 font-medium">
           {description}
         </p>
+
+        {/* Price */}
+        {priceLabel && (
+          <p className="mt-1 text-white text-[11px] sm:text-sm font-bold">
+            {priceLabel}
+          </p>
+        )}
 
         {/* Why this matches — caption line, so it has room on mobile instead
             of overlapping the score badge on the image */}
@@ -142,17 +181,22 @@ const StyleCard: React.FC<StyleCardProps> = ({
           </p>
         )}
 
-        {/* Owner Info */}
-        <div className="mt-1.5 sm:mt-2 flex items-center space-x-1.5 sm:space-x-2">
+        {/* Storefront row — who's selling + where */}
+        <div className="mt-1.5 sm:mt-2 flex items-center gap-1.5 sm:gap-2">
           <Avatar
             src={ownerAvatar}
             seed={ownerAvatarSeed || ownerUsername}
-            name={ownerUsername}
-            size={24}
+            name={sellerLabel}
+            size={20}
           />
-          <span className="text-white/60 text-[10px] sm:text-xs font-medium truncate">
-            {ownerUsername}
+          <span className="text-white/70 text-[10px] sm:text-xs font-medium truncate">
+            {sellerLabel}
           </span>
+          {location && (
+            <span className="text-white/40 text-[9px] sm:text-[10px] truncate flex-shrink-0">
+              · {location}
+            </span>
+          )}
         </div>
       </Link>
     </div>
