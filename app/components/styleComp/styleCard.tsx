@@ -48,7 +48,8 @@ const StyleCard: React.FC<StyleCardProps> = ({
             }`}
           />
 
-          {/* Match badge — the "why this matches you" differentiator */}
+          {/* Match badge — compact score, the only top overlay so it never
+              collides with the reason on narrow mobile cards */}
           {typeof matchScore === "number" && (
             <div className="absolute left-1.5 top-1.5 sm:left-2 sm:top-2 z-10 flex items-center gap-1 rounded-full bg-grayDark/80 backdrop-blur-sm border border-white/15 px-2 py-1">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
@@ -57,15 +58,6 @@ const StyleCard: React.FC<StyleCardProps> = ({
               </span>
               <span className="text-white/70 text-[9px] sm:text-[10px] font-medium">
                 match
-              </span>
-            </div>
-          )}
-
-          {/* Top match reason chip */}
-          {matchReasons[0] && (
-            <div className="absolute right-1.5 top-1.5 sm:right-2 sm:top-2 z-10 max-w-[70%]">
-              <span className="block truncate rounded-md bg-burgundy-600/85 backdrop-blur-sm px-2 py-1 text-[9px] sm:text-[10px] font-semibold text-white">
-                {matchReasons[0]}
               </span>
             </div>
           )}
@@ -140,6 +132,15 @@ const StyleCard: React.FC<StyleCardProps> = ({
         <p className="mt-1.5 sm:mt-2 text-white text-[10px] sm:text-xs line-clamp-2 font-medium">
           {description}
         </p>
+
+        {/* Why this matches — caption line, so it has room on mobile instead
+            of overlapping the score badge on the image */}
+        {matchReasons[0] && (
+          <p className="mt-1 flex items-center gap-1 text-burgundy-300 text-[9px] sm:text-[10px] font-semibold truncate">
+            <span className="w-1 h-1 rounded-full bg-burgundy-400 flex-shrink-0" />
+            <span className="truncate">{matchReasons[0]}</span>
+          </p>
+        )}
 
         {/* Owner Info */}
         <div className="mt-1.5 sm:mt-2 flex items-center space-x-1.5 sm:space-x-2">
