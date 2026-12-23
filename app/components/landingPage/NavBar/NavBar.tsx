@@ -55,6 +55,38 @@ const MobileNav: React.FC<MobileNavProps> = ({
   router,
   signedInProfile,
 }) => {
+  // Lock body scroll while the drawer is open (standard drawer behaviour).
+  useEffect(() => {
+    document.body.style.overflow = openHamburger ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [openHamburger]);
+
+  const closeMenu = () => setOpenHamburger(false);
+
+  // Navigate + always close the drawer. Needed because pushing to /?view=...
+  // from "/" only changes the query string, not the pathname, so the
+  // route-change effect that closes the menu never fires.
+  const go = (href: string) => {
+    closeMenu();
+    router.push(href);
+  };
+
+  const handleLogout = async () => {
+    // httpOnly cookies can only be cleared by the server.
+    try {
+      await fetch(
+        `${(process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:4000/").replace(/\/$/, "")}/auth/logout`,
+        { method: "POST", credentials: "include" },
+      );
+    } catch {
+      /* ignore network error, still route out */
+    }
+    closeMenu();
+    router.push("/");
+  };
+
   return (
     <nav className="block lg:hidden font-lexend">
       <div
@@ -118,74 +150,136 @@ const MobileNav: React.FC<MobileNavProps> = ({
       </div>
       <AnimatePresence>
         {openHamburger && (
-          <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
-            transition={{ type: "spring", damping: 20 }}
-            className="fixed top-0 left-0 z-[300] h-screen w-10/12 overflow-hidden backdrop-blur-md bg-opacity-80 bg-grayDark text-white lg:hidden"
-          >
-            <div className="relative h-full">
-              <ul className="flex flex-col items-center justify-center h-screen space-y-6 text-sm font-bold uppercase">
-                {navData.map(({ href, id, text }) => (
-                  <motion.li
-                    key={id}
-                    whileHover={{ scale: 1.1 }}
-                    className={`${
-                      pathname === href
-                        ? "text-white border-b border-b-white"
-                        : ""
-                    }`}
+          <>
+            {/* Backdrop scrim — tap anywhere outside the drawer to close */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={closeMenu}
+              className="fixed inset-0 z-[290] bg-black/60 lg:hidden"
+              aria-hidden="true"
+            />
+
+            <motion.div
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", damping: 20 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu"
+              className="fixed top-0 left-0 z-[300] h-screen w-10/12 max-w-sm overflow-y-auto backdrop-blur-md bg-opacity-95 bg-grayDark text-white lg:hidden"
+            >
+              <div className="relative flex min-h-full flex-col">
+                {/* Close button — always visible inside the drawer */}
+                <button
+                  onClick={closeMenu}
+                  aria-label="Close menu"
+                  className="absolute right-4 z-10 p-2 rounded-full hover:bg-white/10 transition-colors"
+                  style={{ top: "calc(env(safe-area-inset-top, 0px) + 1rem)" }}
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
                   >
-                    <Link href={href}>{text}</Link>
-                  </motion.li>
-                ))}
-              </ul>
-              <div className="absolute bottom-8 left-0 right-0 mx-auto space-y-4 text-sm text-bold px-4">
-                {signedInProfile ? (
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <Button
-                      variant="primary"
-                      onClick={() => router.push("/dashboard")}
-                      className="w-full"
+                    <path
+                      d="M6 6L18 18M18 6L6 18"
+                      stroke="white"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </button>
+
+                <ul className="flex flex-1 flex-col items-center justify-center space-y-6 text-sm font-bold uppercase">
+                  {navData.map(({ href, id, text }) => (
+                    <motion.li
+                      key={id}
+                      whileHover={{ scale: 1.1 }}
+                      className={`${
+                        pathname === href
+                          ? "text-white border-b border-b-white"
+                          : ""
+                      }`}
                     >
-                      Go to dashboard
-                    </Button>
-                  </motion.div>
-                ) : (
-                  <>
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Button
-                        variant="secondary"
-                        onClick={() => router.push("/?view=signin")}
-                        className="w-full"
+                      <Link href={href} onClick={closeMenu}>
+                        {text}
+                      </Link>
+                    </motion.li>
+                  ))}
+                </ul>
+                <div
+                  className="mx-auto w-full space-y-4 px-4 pb-8 text-sm text-bold"
+                  style={{
+                    paddingBottom:
+                      "calc(env(safe-area-inset-bottom, 0px) + 2rem)",
+                  }}
+                >
+                  {signedInProfile ? (
+                    <>
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                       >
-                        Login
-                      </Button>
-                    </motion.div>
-                    <motion.div
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                    >
-                      <Button
-                        variant="primary"
-                        onClick={() => router.push("/?view=signup")}
-                        className="w-full"
+                        <Button
+                          variant="primary"
+                          onClick={() => go("/dashboard")}
+                          className="w-full"
+                        >
+                          Go to dashboard
+                        </Button>
+                      </motion.div>
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                       >
-                        Get Started
-                      </Button>
-                    </motion.div>
-                  </>
-                )}
+                        <Button
+                          variant="secondary"
+                          onClick={handleLogout}
+                          className="w-full"
+                        >
+                          Log out
+                        </Button>
+                      </motion.div>
+                    </>
+                  ) : (
+                    <>
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <Button
+                          variant="secondary"
+                          onClick={() => go("/?view=signin")}
+                          className="w-full"
+                        >
+                          Login
+                        </Button>
+                      </motion.div>
+                      <motion.div
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
+                      >
+                        <Button
+                          variant="primary"
+                          onClick={() => go("/?view=signup")}
+                          className="w-full"
+                        >
+                          Get Started
+                        </Button>
+                      </motion.div>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </nav>
