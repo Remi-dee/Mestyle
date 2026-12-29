@@ -52,6 +52,9 @@ export const stylesApi = createApi({
     getStyleById: builder.query({
       query: (id: string) => `/styles/detail/${id}`,
     }),
+    getSeller: builder.query({
+      query: (username: string) => `/styles/seller/${username}`,
+    }),
     getMyStyles: builder.query({
       query: () => "/styles/mine",
     }),
@@ -64,4 +67,5 @@ export const {
   useCreateStyleMutation,
   useGetStyleByIdQuery,
   useGetMyStylesQuery,
+  useGetSellerQuery,
 } = stylesApi;
