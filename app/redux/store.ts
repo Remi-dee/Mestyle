@@ -4,6 +4,7 @@ import { authApi } from "./features/auth/authApi";
 import authReducer from "./features/auth/authSlice";
 import personaReducer from "./features/persona/personaSlice";
 import styleContentReducer from "./features/styleContent/styleContentSlice";
+import cartReducer from "./features/cart/cartSlice";
 import { stylesApi } from "./features/styleContent/styleApi";
 import { userApi } from "./features/user/user.api";
 import { personaApi } from "./features/persona/personaApi";
@@ -18,6 +19,7 @@ export const store = configureStore({
     persona: personaReducer,
     auth: authReducer,
     styleContent: styleContentReducer,
+    cart: cartReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(

@@ -9,6 +9,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { navData } from "./utils/navData";
 import { useTheme } from "next-themes";
 import { useGetCurrentUserQuery } from "@/app/redux/features/user/user.api";
+import { useSelector } from "react-redux";
+import { selectCartCount } from "@/app/redux/features/cart/cartSlice";
 import {
   MdOutlineKeyboardArrowDown,
   MdOutlineKeyboardArrowUp,
@@ -46,6 +48,38 @@ interface ProfileSectionProps {
   setDropdownOpen: (value: boolean) => void;
   router: ReturnType<typeof useRouter>;
 }
+
+// Cart icon + live count badge, links to the cart page.
+const CartButton: React.FC<{ className?: string }> = ({ className = "" }) => {
+  const count = useSelector(selectCartCount);
+  return (
+    <Link
+      href="/cart"
+      aria-label={count > 0 ? `Cart, ${count} items` : "Cart"}
+      className={`relative p-2 rounded-full hover:bg-white/10 transition-colors ${className}`}
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M6.5 7.5h11l-1 10.5a2 2 0 0 1-2 1.8H9.5a2 2 0 0 1-2-1.8L6.5 7.5Z"
+          stroke="white"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9.3 7.5a2.7 2.7 0 0 1 5.4 0"
+          stroke="white"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </svg>
+      {count > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-burgundy-600 text-white text-[10px] font-bold flex items-center justify-center">
+          {count}
+        </span>
+      )}
+    </Link>
+  );
+};
 
 // Mobile Navigation Component
 const MobileNav: React.FC<MobileNavProps> = ({
@@ -107,12 +141,16 @@ const MobileNav: React.FC<MobileNavProps> = ({
         >
           MeStyle
         </motion.button>
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={() => setOpenHamburger(true)}
-          className={`z-[250] p-2 rounded-full hover:bg-white/10 transition-opacity ${
-            openHamburger ? "pointer-events-none opacity-0" : "opacity-100"
+        <div className="flex items-center gap-1">
+          <CartButton
+            className={openHamburger ? "pointer-events-none opacity-0" : ""}
+          />
+          <motion.button
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => setOpenHamburger(true)}
+            className={`z-[250] p-2 rounded-full hover:bg-white/10 transition-opacity ${
+              openHamburger ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
           aria-label="Open menu"
           aria-hidden={openHamburger}
@@ -147,7 +185,8 @@ const MobileNav: React.FC<MobileNavProps> = ({
               />
             </svg>
           }
-        </motion.button>
+          </motion.button>
+        </div>
       </div>
       <AnimatePresence>
         {openHamburger && (
@@ -432,6 +471,7 @@ function NavBar({ className, isExplore, isProfile }: NavBarProps): JSX.Element {
 
         {!isProfile && (
           <div className="flex items-center justify-center space-x-6 text-sm text-bold">
+            <CartButton />
             {signedInProfile ? (
               <>
                 <motion.div
@@ -482,7 +522,8 @@ function NavBar({ className, isExplore, isProfile }: NavBarProps): JSX.Element {
         )}
 
         {isProfile && (
-          <div className="flex justify-end px-5 gap-4">
+          <div className="flex justify-end items-center px-5 gap-4">
+            <CartButton />
             <ProfileSection
               signedInProfile={signedInProfile}
               dropdownOpen={dropdownOpen}
