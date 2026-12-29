@@ -193,31 +193,39 @@ const StyleDetailCard: React.FC<StyleDetailCardProps> = ({
 
           {/* Storefront */}
           <div className="flex items-center p-3 sm:p-4 bg-white/[0.04] border border-white/10 rounded-xl">
-            <Avatar
-              seed={owner?.avatarSeed || owner?.username}
-              name={sellerLabel}
-              size={44}
-              className="flex-shrink-0"
-            />
-            <div className="ml-3 flex-grow min-w-0">
-              <p className="truncate text-sm sm:text-base font-semibold text-white">
-                {sellerLabel}
-              </p>
-              <p className="truncate text-xs text-white/50">
-                {[
-                  owner?.sellerType === "tailor"
-                    ? "Custom tailor"
-                    : owner?.sellerType === "personal"
-                      ? "Personal seller"
-                      : owner?.sellerType === "ready-to-wear"
-                        ? "Ready-to-wear"
-                        : null,
-                  owner?.location,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                owner?.username && router.push(`/seller/${owner.username}`)
+              }
+              className="flex items-center min-w-0 flex-grow text-left"
+            >
+              <Avatar
+                seed={owner?.avatarSeed || owner?.username}
+                name={sellerLabel}
+                size={44}
+                className="flex-shrink-0"
+              />
+              <div className="ml-3 flex-grow min-w-0">
+                <p className="truncate text-sm sm:text-base font-semibold text-white hover:underline">
+                  {sellerLabel}
+                </p>
+                <p className="truncate text-xs text-white/50">
+                  {[
+                    owner?.sellerType === "tailor"
+                      ? "Custom tailor"
+                      : owner?.sellerType === "personal"
+                        ? "Personal seller"
+                        : owner?.sellerType === "ready-to-wear"
+                          ? "Ready-to-wear"
+                          : null,
+                    owner?.location,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+            </button>
             <button
               onClick={() => setIsFollowing(!isFollowing)}
               className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${

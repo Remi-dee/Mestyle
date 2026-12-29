@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Avatar from "@/app/components/ui/Avatar";
 
@@ -46,10 +47,20 @@ const StyleCard: React.FC<StyleCardProps> = ({
   matchScore,
   matchReasons = [],
 }) => {
+  const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const madeToOrder = fulfilment === "made-to-order";
   const sellerLabel = businessName || ownerUsername;
   const priceLabel = formatPrice(price, currency);
+
+  // Card is wrapped in a <Link> to the product, so the storefront link can't be
+  // a nested anchor — navigate imperatively and stop the product click.
+  const goToSeller = (e: React.MouseEvent) => {
+    if (!ownerUsername) return;
+    e.preventDefault();
+    e.stopPropagation();
+    router.push(`/seller/${ownerUsername}`);
+  };
 
   return (
     <div
@@ -181,17 +192,23 @@ const StyleCard: React.FC<StyleCardProps> = ({
           </p>
         )}
 
-        {/* Storefront row — who's selling + where */}
+        {/* Storefront row — who's selling + where (links to their shop) */}
         <div className="mt-1.5 sm:mt-2 flex items-center gap-1.5 sm:gap-2">
-          <Avatar
-            src={ownerAvatar}
-            seed={ownerAvatarSeed || ownerUsername}
-            name={sellerLabel}
-            size={20}
-          />
-          <span className="text-white/70 text-[10px] sm:text-xs font-medium truncate">
-            {sellerLabel}
+          <span onClick={goToSeller} className="flex-shrink-0">
+            <Avatar
+              src={ownerAvatar}
+              seed={ownerAvatarSeed || ownerUsername}
+              name={sellerLabel}
+              size={20}
+            />
           </span>
+          <button
+            type="button"
+            onClick={goToSeller}
+            className="text-white/70 text-[10px] sm:text-xs font-medium truncate hover:text-white hover:underline"
+          >
+            {sellerLabel}
+          </button>
           {location && (
             <span className="text-white/40 text-[9px] sm:text-[10px] truncate flex-shrink-0">
               · {location}
